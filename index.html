@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Temanguru • Aplikasi Android</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #0f172a;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 80px;
+        }
+
+        /* -------------------- HEADER MODERN -------------------- */
+        .app-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+        }
+
+        .logo-icon i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            flex: 1;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .app-header h1 span {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .avatar-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 20px;
+            color: #2563eb;
+            border: 2px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .avatar-btn:hover { transform: scale(1.05); box-shadow: 0 12px 28px rgba(37,99,235,0.15); }
+        .avatar-btn:active { transform: scale(0.95); }
+
+        .auth-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-sm {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-sm:hover {
+            background: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+        }
+        .btn-sm-primary {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            border: none;
+            box-shadow: 0 8px 20px rgba(37,99,235,0.25);
+        }
+        .btn-sm-primary:hover {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            box-shadow: 0 12px 28px rgba(37,99,235,0.35);
+        }
+
+        /* -------------------- KONTEN UTAMA -------------------- */
+        .app-content {
+            padding: 20px 16px 24px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Kartu Selamat Datang */
+        .welcome-card {
+            background: linear-gradient(135deg, #1e40af, #059669);
+            border-radius: 32px;
+            padding: 28px 24px;
+            margin-bottom: 28px;
+            color: white;
+            box-shadow: 0 25px 40px -12px rgba(37,99,235,0.35);
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-card::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 8s infinite linear;
+        }
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .welcome-text {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .welcome-title {
+            font-size: 34px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .welcome-date {
+            font-size: 15px;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            background: rgba(255,255,255,0.15);
+            padding: 10px 16px;
+            border-radius: 40px;
+            backdrop-filter: blur(10px);
+            width: fit-content;
+        }
+
+        /* Grid Menu Utama - DIPERKECIL */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px; /* gap lebih kecil */
+            margin-bottom: 28px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 22px; /* lebih kecil */
+            padding: 16px 8px 14px; /* padding lebih kecil */
+            text-align: center;
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2563eb, #10b981);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .menu-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 32px -16px rgba(37,99,235,0.2);
+        }
+        .menu-card:hover::before {
+            opacity: 1;
+        }
+        .menu-card:active {
+            transform: scale(0.98);
+        }
+
+        .menu-icon {
+            width: 52px; /* lebih kecil */
+            height: 52px; /* lebih kecil */
+            background: linear-gradient(135deg, #eef2ff, #ffffff);
+            border-radius: 18px; /* lebih kecil */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px; /* margin bottom lebih kecil */
+            color: #2563eb;
+            font-size: 26px; /* icon lebih kecil */
+            border: 1px solid #dbeafe;
+            transition: all 0.3s;
+            box-shadow: 0 6px 14px -6px rgba(37,99,235,0.15);
+        }
+        .menu-card:hover .menu-icon {
+            transform: scale(1.05) rotate(3deg);
+            color: #10b981;
+            border-color: #10b981;
+        }
+
+        .menu-title {
+            font-weight: 700;
+            font-size: 15px; /* lebih kecil */
+            margin-bottom: 4px; /* lebih kecil */
+            color: #0f172a;
+            transition: color 0.3s;
+        }
+        .menu-card:hover .menu-title {
+            background: linear-gradient(135deg, #2563eb, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .menu-desc {
+            font-size: 11px; /* lebih kecil */
+            color: #64748b;
+            line-height: 1.3;
+            padding: 0 2px;
+        }
+
+        /* SECTION CATATAN - BARU dengan IndexedDB */
+        .notes-section {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            margin: 24px 0;
+            box-shadow: 0 15px 30px -12px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .notes-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .notes-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notes-header h3 i {
+            color: #2563eb;
+            font-size: 20px;
+        }
+
+        .btn-add-note {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 6px 12px rgba(37,99,235,0.2);
+        }
+        .btn-add-note:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(37,99,235,0.3);
+        }
+
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .note-item {
+            background: #f8fafc;
+            border-radius: 18px;
+            padding: 16px;
+            border-left: 4px solid #2563eb;
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .note-item .note-date {
+            font-size: 11px;
+            color: #64748b;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .note-item .note-content {
+            font-size: 14px;
+            color: #0f172a;
+            line-height: 1.5;
+            word-wrap: break-word;
+            padding-right: 30px;
+        }
+
+        .note-item .delete-note {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 6px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            opacity: 0.6;
+        }
+        .note-item .delete-note:hover {
+            opacity: 1;
+            background: #fee2e2;
+        }
+
+        .empty-notes {
+            text-align: center;
+            padding: 30px 20px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .empty-notes i {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* Modal untuk tambah/edit catatan */
+        .note-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .note-modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+        }
+
+        .note-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .note-modal-header h3 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #64748b;
+            padding: 0 8px;
+        }
+
+        .note-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        .note-input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn-save-note {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-save-note:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37,99,235,0.3);
+        }
+
+        .btn-cancel-note {
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-cancel-note:hover {
+            background: #e2e8f0;
+        }
+
+        /* Card tips sederhana */
+        .tips-card {
+            background: linear-gradient(135deg, #eef2ff, #ffffff);
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid #dbeafe;
+            box-shadow: 0 15px 30px -12px rgba(37,99,235,0.15);
+        }
+        .tips-icon {
+            width: 48px;
+            height: 48px;
+            background: #2563eb;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 10px 20px -8px #2563eb;
+        }
+        .tips-text {
+            font-size: 14px;
+            color: #1e293b;
+            flex: 1;
+        }
+        .tips-text strong {
+            color: #2563eb;
+        }
+
+        /* Bottom Navigation - DIPERKECIL */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 16px 18px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.03);
+            border-top: 1px solid rgba(226, 232, 240, 0.6);
+            z-index: 1000;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            font-size: 11px;
+            color: #64748b;
+            gap: 4px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            flex: 1;
+            max-width: 80px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-item i { 
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+        .nav-item:hover i {
+            transform: translateY(-2px);
+        }
+        .nav-item.active {
+            color: #2563eb;
+            background: #eef2ff;
+            font-weight: 600;
+        }
+        .nav-item.active i {
+            color: #2563eb;
+        }
+
+        /* Profile Drawer */
+        .profile-drawer {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 8px 0;
+            min-width: 260px;
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.8);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1100;
+        }
+        .profile-drawer.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .drawer-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 24px;
+            width: 100%;
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .drawer-item:hover { 
+            background: #f1f5f9;
+            padding-left: 32px;
+        }
+        .drawer-item i { width: 24px; color: #475569; }
+        hr { border: 0.5px solid #ecf1f6; margin: 4px 0; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="app-header">
+        <div class="logo-icon">
+            <i class="fa-solid fa-chalkboard-user"></i>
+        </div>
+        <h1>Teman<span>guru</span></h1>
+        <div class="auth-buttons" id="guestHeader">
+            <button class="btn-sm" onclick="window.location.href='login.html'">Masuk</button>
+            <button class="btn-sm btn-sm-primary" onclick="window.location.href='register.html'">Daftar</button>
+        </div>
+        <div class="avatar-btn" id="avatarLoggedIn" style="display: none;" onclick="toggleDrawer()">
+            AG
+        </div>
+    </div>
+
+    <!-- Profile Drawer -->
+    <div class="profile-drawer" id="profileDrawer">
+        <button class="drawer-item" onclick="window.location.href='profil.html'"><i class="fa-regular fa-circle-user"></i> Profil saya</button>
+        <button class="drawer-item" onclick="window.location.href='kelas.html'"><i class="fa-solid fa-chalkboard-user"></i> Kelas saya</button>
+        <button class="drawer-item" onclick="window.location.href='pengaturan.html'"><i class="fa-solid fa-gear"></i> Pengaturan</button>
+        <hr>
+        <button class="drawer-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+    </div>
+
+    <!-- Konten Utama -->
+    <div class="app-content">
+        <!-- Kartu Selamat Datang -->
+        <div class="welcome-card">
+            <div class="welcome-text">
+                <i class="fa-regular fa-hand-wave"></i> Halo, Guru Hebat!
+            </div>
+            <div class="welcome-title">
+                Kelola Pembelajaran <br>Jadi Lebih Mudah
+            </div>
+            <!-- Bagian tanggal akan diisi oleh JavaScript real-time -->
+            <div class="welcome-date" id="realtimeDate">
+                <i class="fa-regular fa-calendar"></i> <span id="dateText">Memuat tanggal...</span>
+                <i class="fa-regular fa-bell" style="margin-left: auto;"></i>
+            </div>
+        </div>
+
+        <!-- Grid 3 Menu Utama (diperkecil) -->
+        <div class="menu-grid">
+            <!-- Menu Nilai -->
+            <div class="menu-card" id="menuNilai">
+                <div class="menu-icon">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                </div>
+                <div class="menu-title">Nilai</div>
+                <div class="menu-desc">Input & kelola nilai siswa</div>
+            </div>
+
+            <!-- Menu AI Assistant -->
+            <div class="menu-card" id="menuAI">
+                <div class="menu-icon">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="menu-title">AI Assistant</div>
+                <div class="menu-desc">Analisis & rekomendasi</div>
+            </div>
+
+            <!-- Menu Buat Soal -->
+            <div class="menu-card" id="menuBuatSoal">
+                <div class="menu-icon">
+                    <i class="fa-solid fa-file-circle-question"></i>
+                </div>
+                <div class="menu-title">Buat Soal</div>
+                <div class="menu-desc">Buat soal & kuis interaktif</div>
+            </div>
+        </div>
+
+        <!-- SECTION CATATAN DENGAN INDEXEDDB -->
+        <div class="notes-section">
+            <div class="notes-header">
+                <h3><i class="fa-regular fa-note-sticky"></i> Catatan Saya</h3>
+                <button class="btn-add-note" id="addNoteBtn">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+            <div class="notes-list" id="notesList">
+                <!-- Akan diisi oleh JavaScript -->
+                <div class="empty-notes">
+                    <i class="fa-regular fa-pen-to-square"></i>
+                    <p>Belum ada catatan. Klik tombol + untuk menambahkan.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips sederhana -->
+        <div class="tips-card">
+            <div class="tips-icon">
+                <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div class="tips-text">
+                <strong>Tips:</strong> Gunakan menu <strong>Buat Soal</strong> untuk membuat kuis interaktif dan melihat analisis hasil ujian secara real-time.
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Tambah/Edit Catatan -->
+    <div class="note-modal" id="noteModal">
+        <div class="note-modal-content">
+            <div class="note-modal-header">
+                <h3 id="modalTitle">Tambah Catatan Baru</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <textarea class="note-input" id="noteContent" placeholder="Tulis catatan Anda di sini..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-cancel-note" id="cancelModal">Batal</button>
+                <button class="btn-save-note" id="saveNote">Simpan Catatan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-item active" id="navHome"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
+        <button class="nav-item" id="navNilai"><i class="fa-solid fa-pen-to-square"></i><span>Nilai</span></button>
+        <button class="nav-item" id="navSoal"><i class="fa-solid fa-file-circle-question"></i><span>Soal</span></button>
+        <button class="nav-item" id="navAkun"><i class="fa-regular fa-user"></i><span>Akun</span></button>
+    </div>
+
+    <script>
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA-1XhphzT72YY6pbWa3Pe3hSxrvqJdrbk",
+            authDomain: "temanguru-528da.firebaseapp.com",
+            projectId: "temanguru-528da",
+            storageBucket: "temanguru-528da.firebasestorage.app",
+            messagingSenderId: "168377875316",
+            appId: "1:168377875316:web:42fcc13cd9c6ae6aa70a21"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Elemen UI
+        const guestHeader = document.getElementById('guestHeader');
+        const avatarLoggedIn = document.getElementById('avatarLoggedIn');
+        const profileDrawer = document.getElementById('profileDrawer');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const dateSpan = document.getElementById('dateText');
+
+        // Menu cards
+        const menuNilai = document.getElementById('menuNilai');
+        const menuAI = document.getElementById('menuAI');
+        const menuBuatSoal = document.getElementById('menuBuatSoal');
+
+        // Bottom nav
+        const navItems = document.querySelectorAll('.nav-item');
+
+        // ==================== INDEXEDDB UNTUK CATATAN ====================
+        const dbName = 'TemanguruDB';
+        const storeName = 'catatan';
+        let idb; // Instance IndexedDB
+
+        // Buka koneksi IndexedDB
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(dbName, 1);
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    idb = request.result;
+                    resolve(idb);
+                };
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(storeName)) {
+                        // Buat object store dengan autoIncrement
+                        const store = db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+                        store.createIndex('tanggal', 'tanggal', { unique: false });
+                    }
+                };
+            });
+        }
+
+        // Ambil semua catatan
+        async function getAllNotes() {
+            return new Promise((resolve, reject) => {
+                const transaction = idb.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const request = store.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Tambah catatan
+        async function addNote(content) {
+            return new Promise((resolve, reject) => {
+                const transaction = idb.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                
+                const now = new Date();
+                const tanggal = now.toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const note = {
+                    content: content,
+                    tanggal: tanggal,
+                    timestamp: now.getTime()
+                };
+                
+                const request = store.add(note);
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Hapus catatan
+        async function deleteNote(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = idb.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.delete(id);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Render catatan ke HTML
+        async function renderNotes() {
+            const notesList = document.getElementById('notesList');
+            try {
+                const notes = await getAllNotes();
+                
+                // Urutkan dari yang terbaru
+                notes.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                
+                if (notes.length === 0) {
+                    notesList.innerHTML = `
+                        <div class="empty-notes">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                            <p>Belum ada catatan. Klik tombol + untuk menambahkan.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                notesList.innerHTML = notes.map(note => `
+                    <div class="note-item" data-id="${note.id}">
+                        <div class="note-date">
+                            <i class="fa-regular fa-calendar"></i> ${note.tanggal}
+                        </div>
+                        <div class="note-content">${escapeHtml(note.content)}</div>
+                        <button class="delete-note" onclick="handleDeleteNote(${note.id})">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error rendering notes:', error);
+                notesList.innerHTML = '<div class="empty-notes">Gagal memuat catatan</div>';
+            }
+        }
+
+        // Escape HTML untuk keamanan
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Handler hapus catatan
+        window.handleDeleteNote = async function(id) {
+            if (confirm('Hapus catatan ini?')) {
+                try {
+                    await deleteNote(id);
+                    await renderNotes();
+                } catch (error) {
+                    alert('Gagal menghapus catatan');
+                }
+            }
+        };
+
+        // ==================== MODAL CATATAN ====================
+        const modal = document.getElementById('noteModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const noteContent = document.getElementById('noteContent');
+        const addNoteBtn = document.getElementById('addNoteBtn');
+        const closeModal = document.getElementById('closeModal');
+        const cancelModal = document.getElementById('cancelModal');
+        const saveNote = document.getElementById('saveNote');
+
+        function openModal() {
+            modalTitle.textContent = 'Tambah Catatan Baru';
+            noteContent.value = '';
+            modal.style.display = 'flex';
+        }
+
+        function closeModalFunc() {
+            modal.style.display = 'none';
+            noteContent.value = '';
+        }
+
+        addNoteBtn.addEventListener('click', openModal);
+        closeModal.addEventListener('click', closeModalFunc);
+        cancelModal.addEventListener('click', closeModalFunc);
+        
+        // Klik di luar modal
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModalFunc();
+            }
+        });
+
+        // Simpan catatan
+        saveNote.addEventListener('click', async () => {
+            const content = noteContent.value.trim();
+            if (!content) {
+                alert('Catatan tidak boleh kosong');
+                return;
+            }
+            
+            try {
+                await addNote(content);
+                await renderNotes();
+                closeModalFunc();
+            } catch (error) {
+                alert('Gagal menyimpan catatan');
+            }
+        });
+
+        // ==================== FUNGSI LAINNYA ====================
+        
+        // Update tanggal real-time
+        function updateDate() {
+            const now = new Date();
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const dayName = days[now.getDay()];
+            const day = now.getDate();
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            
+            const dateString = `${dayName}, ${day} ${month} ${year}`;
+            
+            if (dateSpan) {
+                dateSpan.textContent = dateString;
+            }
+        }
+
+        updateDate();
+        setInterval(updateDate, 1000);
+
+        // Toggle drawer
+        window.toggleDrawer = function() {
+            profileDrawer.classList.toggle('show');
+        }
+
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.avatar-btn') && !event.target.closest('.profile-drawer')) {
+                profileDrawer.classList.remove('show');
+            }
+        });
+
+        // Auth state
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                db.collection('users').doc(user.uid).get().then(doc => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        const name = data.name || 'Ahmad Guru';
+                        const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+                        guestHeader.style.display = 'none';
+                        avatarLoggedIn.style.display = 'flex';
+                        avatarLoggedIn.innerText = initials;
+                    }
+                }).catch(() => {
+                    guestHeader.style.display = 'none';
+                    avatarLoggedIn.style.display = 'flex';
+                    avatarLoggedIn.innerText = 'AG';
+                });
+            } else {
+                guestHeader.style.display = 'flex';
+                avatarLoggedIn.style.display = 'none';
+            }
+        });
+
+        // Logout
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                auth.signOut().then(() => {
+                    profileDrawer.classList.remove('show');
+                    window.location.href = 'index.html';
+                });
+            });
+        }
+
+        // Navigasi menu
+        menuNilai.addEventListener('click', () => window.location.href = 'nilai.html');
+        menuAI.addEventListener('click', () => window.location.href = 'ai.html');
+        menuBuatSoal.addEventListener('click', () => window.location.href = 'buatsoal.html');
+
+        // Bottom navigation
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                navItems.forEach(n => n.classList.remove('active'));
+                this.classList.add('active');
+                
+                if (this.id === 'navHome') {
+                    window.location.href = 'index.html';
+                } else if (this.id === 'navNilai') {
+                    window.location.href = 'nilai.html';
+                } else if (this.id === 'navSoal') {
+                    window.location.href = 'buatsoal.html';
+                } else if (this.id === 'navAkun') {
+                    window.location.href = 'akun.html';
+                }
+            });
+        });
+
+        // Inisialisasi IndexedDB dan render catatan
+        (async function init() {
+            try {
+                await openDB();
+                await renderNotes();
+            } catch (error) {
+                console.error('Error initializing IndexedDB:', error);
+                document.getElementById('notesList').innerHTML = '<div class="empty-notes">Gagal menginisialisasi database</div>';
+            }
+        })();
+    </script>
+</body>
+</html>
